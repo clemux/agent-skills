@@ -2,10 +2,13 @@
 name: obsidian-personal
 description: >-
   Personal Obsidian vault adapter for this user's environment: vault identity and
-  paths, standalone CLI targeting/preflight/retry behavior, verified commands,
-  plugin-state locations, and routing to OAW and capture workflows. Use
-  whenever interacting with the personal vault or running the `obsidian` CLI on
-  this machine. Complements the generic `obsidian:obsidian-cli` plugin skill.
+  paths, the per-operation access ladder (harness file tools vs. `obsidian` CLI
+  vs. eval), standalone CLI targeting/preflight/retry behavior, verified
+  commands, plugin-state locations, and routing to OAW and capture workflows.
+  Use whenever reading, editing, creating, renaming, moving, or deleting notes
+  in the personal vault or running the `obsidian` CLI on this machine — including
+  plain Markdown edits with harness tools, so the delete and rename rules apply.
+  Complements the generic `obsidian:obsidian-cli` plugin skill.
 ---
 
 # Personal Obsidian vault
@@ -121,9 +124,8 @@ surface those immediately. Do not add Electron flags as a connection workaround.
 A session that uses only harness file tools (or the `oaw` CLI) never makes a CLI
 call, so it needs no preflight and never launches the app.
 
-Independent read-only calls may run concurrently after preflight. This was verified
-locally with simultaneous `vault info=path`, `vault info=name`, and `files ... total`
-calls on 1.12.7. No write mechanism here is transactional, so — whether writes go
+Independent read-only calls may run concurrently after preflight (verified on
+1.12.7). No write mechanism here is transactional, so — whether writes go
 through the CLI or harness tools — serialize operations that touch the same note or
 jointly maintain an invariant, and read back shell-sensitive or otherwise
 consequential writes.
@@ -193,6 +195,8 @@ Keep `vault=clemux-personal` before the command in automation.
 
 Notes on these:
 
+- Per the access ladder, ordinary reads and listings use harness tools; the `read`
+  and `files` rows are for read-back verification after CLI writes.
 - `create path=` auto-creates any missing folders in the path — there's no separate
   "make folder" command. Use `\n` for newlines inside `content=`. The standalone
   1.12.7 help does not list the old `silent` flag; omit `open` to avoid opening the
