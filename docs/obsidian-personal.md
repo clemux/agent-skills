@@ -11,6 +11,9 @@
 
 ## What it adds over `kepano/obsidian-skills`
 
+- A per-operation access ladder: harness file tools for ordinary Markdown reads
+  and edits, the CLI for application semantics (deletes, renames and moves, typed
+  properties, Base queries, templates), and `eval` only as a last resort.
 - Explicit vault targeting and vault-relative paths for automation.
 - Connection preflight, one bounded retry, parallel reads, and serialized writes.
 - Template discovery before creating structured notes.

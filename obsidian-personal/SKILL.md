@@ -24,10 +24,40 @@ full CLI syntax; this file is the machine-specific layer on top of it.
 - **Targeting:** the CLI uses the vault containing the current working directory when
   applicable, otherwise the active vault. For automation, always put
   `vault=clemux-personal` before the command so cwd/focus cannot redirect an operation.
-- **Working mode:** interact through the `obsidian` CLI rather than editing the
-  vault's files directly, so Obsidian's index and open panes stay consistent.
+- **Working mode:** pick the mechanism per operation — see "Choosing the access
+  mechanism" below. Not everything goes through the `obsidian` CLI.
 - **Vault-relative paths:** paths passed to the CLI are relative to the vault root.
   Include the complete subfolder path, but do not prefix it with the vault name.
+
+## Choosing the access mechanism
+
+Match the tool to the operation:
+
+1. **Ordinary Markdown reads and source-preserving edits** — use the harness file
+   tools (Read, Edit, Grep, Glob) directly on vault files; Obsidian reindexes on
+   its own. Avoid writing to a note the user is actively editing with unsaved
+   changes.
+2. **Application semantics** — use the `obsidian` CLI when the operation's meaning
+   lives in Obsidian: `base:query`, typed `property:set`, template rendering,
+   plugin state, panes/workspace. Two operations always go through the CLI even
+   though they look like plain file operations:
+   - **Deletes:** CLI `delete` lands in Obsidian's trash and stays recoverable; a
+     direct `rm` does not.
+   - **Renames and moves:** CLI `rename` and `move` rewrite wikilink backlinks so
+     links stay resolved; a direct `mv` leaves backlinks stale and the index
+     treats it as delete-plus-create. Never `mv` a vault note directly.
+3. **`obsidian eval`** — last resort, gated on the cost of the alternative: use it
+   only when it collapses many tool calls or file reads into one small result
+   (index-backed answers such as `metadataCache` backlinks, cross-note
+   aggregations) or when no other interface can produce the answer at all. Never
+   use it when a single harness call yields the same answer. Eval's savings are
+   partly spent writing and debugging the JavaScript, so the payoff must be
+   obvious, not speculative.
+
+For frontmatter on ordinary notes, prefer `property:set` for typed or list
+properties; harness Edit is fine for trivial string tweaks. New structured notes
+stay template-first through the CLI (see "Template-first note creation"); harness
+Write is the fallback, not the default.
 
 ## User-facing note references
 
@@ -77,7 +107,7 @@ always current, so prefer it over guessing a command exists.
 
 ## Connection preflight, retry, and concurrency
 
-Before the first vault operation in a session, run:
+Before the first actual `obsidian` CLI call in a session, run:
 
 ```bash
 obsidian version
@@ -88,14 +118,20 @@ The first CLI call launches Obsidian when needed. If the vault preflight fails o
 because the app is still starting or the CLI cannot yet connect, wait two seconds and
 retry it once. Do not retry syntax, missing-file, permission, or validation errors;
 surface those immediately. Do not add Electron flags as a connection workaround.
+A session that uses only harness file tools (or the `oaw` CLI) never makes a CLI
+call, so it needs no preflight and never launches the app.
 
 Independent read-only calls may run concurrently after preflight. This was verified
 locally with simultaneous `vault info=path`, `vault info=name`, and `files ... total`
-calls on 1.12.7. The CLI documentation makes no transactional guarantee for writes,
-so serialize operations that touch the same note or jointly maintain an invariant,
-and read back shell-sensitive or otherwise consequential writes.
+calls on 1.12.7. No write mechanism here is transactional, so — whether writes go
+through the CLI or harness tools — serialize operations that touch the same note or
+jointly maintain an invariant, and read back shell-sensitive or otherwise
+consequential writes.
 
 ## Asynchronous eval
+
+For the rare eval that passes the last-resort test in "Choosing the access
+mechanism", the mechanics below keep it safe.
 
 Obsidian 1.12.7 evaluates `obsidian eval` code as an ordinary script, not an ES
 module, so top-level `await` is rejected. Wrap promise-returning APIs such as
