@@ -62,6 +62,31 @@ properties; harness Edit is fine for trivial string tweaks. New structured notes
 stay template-first through the CLI (see "Template-first note creation"); harness
 Write is the fallback, not the default.
 
+## Sandbox and vault writes
+
+The vault lives outside the Bash sandbox's write allowlist, which covers the project
+working directory and `$TMPDIR` and nothing else by default. **Reads work sandboxed;
+writes do not.** Verified failure mode: `oaw project create` returns
+`[Errno 30] Read-only file system` on the vault path, and the same command succeeds
+with the sandbox disabled.
+
+So for any Bash-invoked vault write — `oaw` lifecycle commands, `obsidian` CLI
+mutations — pass `dangerouslyDisableSandbox: true` on the first call rather than
+discovering the restriction from a failure. The retry costs a round trip, and only
+`oaw` writes are transactional: an `obsidian` CLI write denied partway through has
+nothing to roll back.
+
+Reads need no override, and a vault write failing with `Read-only file system` or
+`Operation not permitted` is this restriction, not a vault, permissions, or Obsidian
+problem. (Harness Write/Edit on vault paths goes through the permission gate rather
+than the Bash sandbox; its behavior here is untested.)
+
+A project may lift this by listing vault subtrees in `permissions.additionalDirectories`
+in its `.claude/settings.local.json` — project-scoped entries are honored only in a
+workspace whose trust dialog has been accepted. Whether that key extends the sandbox's
+*write* binds or only the permission-prompt scope is unconfirmed, so check the sandbox
+block in the session's system prompt for the vault paths before relying on it.
+
 ## User-facing note references
 
 When reporting a durable vault note with a stable frontmatter ID, refer to it
