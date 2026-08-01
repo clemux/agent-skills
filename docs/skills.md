@@ -14,6 +14,7 @@ Default roots come from [`install.conf.sample`](../install.conf.sample). A machi
 | [obsidian-personal](obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude, codex, agents |
 | [plan-mode-tdd](plan-mode-tdd.md) | Structures plan-mode output as a TDD sequence | none |
 | [pytest-profiling](pytest-profiling.md) | Diagnoses and fixes slow pytest suites | claude, codex, agents |
+| [review-test-value](review-test-value.md) | Reviews tests for behavioral value, redundancy, and brittleness | claude, codex, agents |
 | [retro](retro.md) | Guided end-of-session retrospective with pluggable storage backends | claude, codex, agents |
 | [s3-troubleshooting](s3-troubleshooting.md) | S3 troubleshooting notes the author no longer uses | none |
 | [session-inspect](session-inspect.md) | Inspects and compares local Codex and Claude Code session artifacts | claude, codex, agents |

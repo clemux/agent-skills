@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Test Value"
+  short_description: "Review tests for value and redundancy"
+  default_prompt: "Use $review-test-value to assess these tests and recommend the smallest valuable coverage."

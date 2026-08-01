@@ -27,6 +27,7 @@ documentation page under [`docs/`](docs/skills.md) — the skill names below lin
 | [`obsidian-personal`](docs/obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude codex agents |
 | [`plan-mode-tdd`](docs/plan-mode-tdd.md) | Structures plan-mode output as a TDD sequence | none |
 | [`pytest-profiling`](docs/pytest-profiling.md) | Diagnoses and fixes slow Python test suites | claude codex agents |
+| [`review-test-value`](docs/review-test-value.md) | Reviews tests for behavioral value, redundancy, and brittleness | claude codex agents |
 | [`retro`](docs/retro.md) | Guided end-of-session retrospective with pluggable storage backends | claude codex agents |
 | [`s3-troubleshooting`](docs/s3-troubleshooting.md) | S3 troubleshooting notes the author no longer uses | none |
 | [`session-inspect`](docs/session-inspect.md) | Inspects and compares local Codex and Claude Code session artifacts | claude codex agents |

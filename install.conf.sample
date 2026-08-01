@@ -24,6 +24,7 @@ gpt-5.6-prompting       claude
 obsidian-personal       claude codex agents
 plan-mode-tdd           none
 pytest-profiling        claude codex agents
+review-test-value       claude codex agents
 retro                   claude codex agents
 s3-troubleshooting      none
 session-inspect         claude codex agents
