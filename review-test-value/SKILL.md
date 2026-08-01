@@ -7,7 +7,7 @@ description: Review planned, added, modified, failing, or existing tests for beh
 
 ## Workflow
 
-1. Read every applicable `AGENTS.md` and repository testing convention before judging tests.
+1. Read every applicable `AGENTS.md` and repository testing convention — including testing-policy documents they link — before judging tests.
 2. Inspect the requested plan, diff, failing test, or suite together with the nearest production code and existing tests.
 3. State the observable contract and the failure each candidate test can detect.
 4. Check ownership, behavioral overlap, brittleness, test-layer placement, and diagnostic value.
@@ -37,4 +37,6 @@ Apply these checks in order:
 
 Do not delete a test merely because its visible failure is produced by a framework or database. Keep it when it is the only evidence for a project-owned branch such as authorization, rollback, translation, or error mapping.
 
-When reviewing multiple candidates, use a compact evidence table with columns for test, verdict, protected contract, overlap, and reason.
+When a test fails after a refactor, classify the failure before choosing a verdict: regression, intended contract change, or brittle assertion, using commit messages, docstrings, and documented contracts as evidence. Never re-record an expected value, delete, or weaken a failing test just to make the suite green — it may be the only reproducer of the regression it caught. Repair the test only for intended changes and brittleness; for a regression, fix or report the production defect instead.
+
+When reviewing multiple candidates, use a compact evidence table with columns for test, verdict, protected contract, overlap, and reason. In each Delete, Merge, or Move verdict, name the specific overlapping test, external guarantee, or policy clause — cite the governing convention rather than generic taste, so the reader can check the claim.
