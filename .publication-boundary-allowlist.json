@@ -7,6 +7,16 @@
       "reason": "Legacy personal adapter pending its separately owned template and private-instance split."
     },
     {
+      "path": "obsidian-personal/references/cli.md",
+      "rules": ["private-marker"],
+      "reason": "Legacy personal adapter pending its separately owned template and private-instance split."
+    },
+    {
+      "path": "obsidian-personal/references/eval.md",
+      "rules": ["private-marker"],
+      "reason": "Legacy personal adapter pending its separately owned template and private-instance split."
+    },
+    {
       "path": "docs/obsidian-personal.md",
       "rules": ["private-marker"],
       "reason": "Public project URL explicitly supplied and approved by the author for this documentation page."

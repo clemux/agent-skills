@@ -15,7 +15,11 @@
   and edits, the CLI for application semantics (deletes, renames and moves, typed
   properties, Base queries, templates), and `eval` only as a last resort.
 - Explicit vault targeting and vault-relative paths for automation.
-- Connection preflight, one bounded retry, parallel reads, and serialized writes.
+- A narrow preflight: targeting is verified before the first CLI write; version
+  checks only for compatibility-sensitive work. One bounded retry on app
+  startup, parallel reads, serialized writes.
+- A slim always-loaded `SKILL.md`; the verified command table, shell-quoting
+  rules, and the async-eval recipe live in `references/` and load on demand.
 - Template discovery before creating structured notes.
 - Checks of live plugin state before using optional features.
 - Shell-safe writes with read-back verification.
