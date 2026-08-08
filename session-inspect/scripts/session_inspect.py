@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compact, read-only inspection of Codex and Claude Code JSONL sessions."""
+"""Inspect exact local coding-agent sessions through AgentsView."""
 
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable
+
+import agentsview_runtime
 
 
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
@@ -771,7 +773,28 @@ def resolve_target(target: str, codex_root: Path, claude_root: Path) -> tuple[Pa
     return next(iter(unique.values()))
 
 
-def inspect_target(target: str, codex_root: Path, claude_root: Path, codex_home: Path) -> dict[str, Any]:
+def inspect_target(
+    target: str,
+    codex_root: Path | None = None,
+    claude_root: Path | None = None,
+    codex_home: Path | None = None,
+) -> dict[str, Any]:
+    """Inspect an exact session ID through AgentsView.
+
+    The path arguments remain only so dormant native-parser callers can import
+    the historical module; the active runtime never reads them.
+    """
+    del codex_root, claude_root, codex_home
+    return agentsview_runtime.inspect_target(target)
+
+
+def inspect_native_target(
+    target: str,
+    codex_root: Path,
+    claude_root: Path,
+    codex_home: Path,
+) -> dict[str, Any]:
+    """Run the dormant historical parser for its isolated coverage."""
     path, harness = resolve_target(target, codex_root, claude_root)
     result = inspect_codex(path) if harness == "codex" else inspect_claude(path, codex_root, codex_home)
     attach_children(result, path, harness, codex_root, claude_root, codex_home)
@@ -1583,42 +1606,51 @@ def render_diff(diff: dict[str, Any], args: argparse.Namespace) -> str:
     return render_verbose_diff(diff, args) if args.verbose or args.all else render_compact_diff(diff)
 
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--codex-root", type=Path, default=Path(os.environ.get("SESSION_INSPECT_CODEX_ROOT", "~/.codex/sessions")).expanduser())
-    parser.add_argument("--claude-root", type=Path, default=Path(os.environ.get("SESSION_INSPECT_CLAUDE_ROOT", "~/.claude/projects")).expanduser())
-    parser.add_argument("--codex-home", type=Path, default=Path(os.environ.get("CODEX_HOME", "~/.codex")).expanduser())
+def build_native_parser() -> argparse.ArgumentParser:
+    """Build the dormant historical CLI shape for parser tests only."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--codex-root", type=Path)
+    parser.add_argument("--claude-root", type=Path)
+    parser.add_argument("--codex-home", type=Path)
     subparsers = parser.add_subparsers(dest="action", required=True)
     for name in ("inspect", "diff"):
         child = subparsers.add_parser(name)
         child.add_argument("targets", nargs=1 if name == "inspect" else 2)
         child.add_argument("--json", action="store_true")
-        if name == "inspect":
-            child.add_argument(
-                "--insights",
-                action="store_true",
-                help="append deterministic token, lineage, availability, and snapshot diagnostics",
-            )
-        child.add_argument("-v", "--verbose", action="store_true", help="show capped detailed output")
-        child.add_argument("--all", action="store_true", help="show uncapped detailed output")
-        child.add_argument("--full-commands", action="store_true", help="preserve multiline command bodies")
+        child.add_argument("--insights", action="store_true")
+        child.add_argument("-v", "--verbose", action="store_true")
+        child.add_argument("--all", action="store_true")
+        child.add_argument("--full-commands", action="store_true")
         child.add_argument("--max-items", type=int, default=10)
         child.add_argument("--command-chars", type=int, default=200)
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+def build_parser() -> argparse.ArgumentParser:
+    return agentsview_runtime.build_parser()
+
+
+def main_native(argv: list[str] | None = None) -> int:
+    """Run the dormant historical CLI for its isolated coverage."""
+    args = build_native_parser().parse_args(argv)
     if args.max_items < 1 or args.command_chars < 20:
         raise InspectError("--max-items must be positive and --command-chars must be at least 20")
     try:
-        results = [inspect_target(target, args.codex_root, args.claude_root, args.codex_home) for target in args.targets]
+        results = [
+            inspect_native_target(
+                target,
+                args.codex_root,
+                args.claude_root,
+                args.codex_home,
+            )
+            for target in args.targets
+        ]
     except (InspectError, OSError) as exc:
         print(f"session-inspect: {exc}", file=sys.stderr)
         return 2
     if args.action == "inspect":
         if args.json:
-            output = view_result(results[0], args)
+            output: Any = view_result(results[0], args)
             if args.insights:
                 output["insights"] = build_insights(results[0])
         else:
@@ -1628,6 +1660,10 @@ def main(argv: list[str] | None = None) -> int:
         output = diff if args.json else render_diff(diff, args)
     print(json.dumps(output, indent=2, sort_keys=True) if args.json else output)
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    return agentsview_runtime.main(argv)
 
 
 if __name__ == "__main__":

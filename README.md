@@ -30,7 +30,7 @@ documentation page under [`docs/`](docs/skills.md) — the skill names below lin
 | [`review-test-value`](docs/review-test-value.md) | Reviews tests for behavioral value, redundancy, and brittleness | claude codex agents |
 | [`retro`](docs/retro.md) | Guided end-of-session retrospective with pluggable storage backends | claude codex agents |
 | [`s3-troubleshooting`](docs/s3-troubleshooting.md) | S3 troubleshooting notes the author no longer uses | none |
-| [`session-inspect`](docs/session-inspect.md) | Inspects and compares local Codex and Claude Code session artifacts | claude codex agents |
+| [`session-inspect`](docs/session-inspect.md) | Inspects and compares exact Claude, Codex, and OMP sessions through AgentsView | claude codex agents |
 | [`skill-evaluator`](docs/skill-evaluator.md) | Work-in-progress extraction of skill evaluation tooling for Codex | codex |
 | [`workflow-fanout-checklist`](docs/workflow-fanout-checklist.md) | Reviews Claude Workflow fan-out scripts before they run | claude |
 

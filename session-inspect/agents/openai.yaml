@@ -1,4 +1,4 @@
 interface:
   display_name: "Session Inspect"
-  short_description: "Inspect local Codex and Claude session history"
-  default_prompt: "Use $session-inspect to inspect or compare local Codex and Claude Code sessions without writing or using the network."
+  short_description: "Inspect Claude, Codex, and OMP sessions via AgentsView"
+  default_prompt: "Use $session-inspect to inspect or compare exact local Claude, Codex, and OMP sessions through AgentsView."

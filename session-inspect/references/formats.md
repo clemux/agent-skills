@@ -1,5 +1,9 @@
 # Supported session formats
 
+This documents the dormant historical native parser retained in
+`scripts/session_inspect.py`. The active `session-inspect` runtime uses
+AgentsView and does not apply these parsing rules.
+
 ## Codex
 
 Search root: `~/.codex/sessions`.
