@@ -11,6 +11,7 @@ Default roots come from [`install.conf.sample`](../install.conf.sample). A machi
 | [gh-pr-review-comments](gh-pr-review-comments.md) | Historical helpers for inline pull-request review comments | none |
 | [git-gtr-worktrees](git-gtr-worktrees.md) | Creates, inspects, and cleans up worktrees with `git gtr` | claude, codex, agents |
 | [gpt-5.6-prompting](gpt-5.6-prompting.md) | Experimental GPT-5.6 prompting guidance for delegation from Claude Code | claude |
+| [herdr-agent-panes](herdr-agent-panes.md) | Delegates work to a Claude Code agent in a split `herdr` pane, hosted or local model | claude, codex, agents |
 | [obsidian-personal](obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude, codex, agents |
 | [plan-mode-tdd](plan-mode-tdd.md) | Structures plan-mode output as a TDD sequence | none |
 | [pytest-profiling](pytest-profiling.md) | Diagnoses and fixes slow pytest suites | claude, codex, agents |

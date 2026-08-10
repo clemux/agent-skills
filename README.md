@@ -24,6 +24,7 @@ documentation page under [`docs/`](docs/skills.md) — the skill names below lin
 | [`gh-pr-review-comments`](docs/gh-pr-review-comments.md) | Historical helpers for inline pull-request review comments | none |
 | [`git-gtr-worktrees`](docs/git-gtr-worktrees.md) | Worktree creation, inspection, tool launching, and cleanup via `git gtr` | claude codex agents |
 | [`gpt-5.6-prompting`](docs/gpt-5.6-prompting.md) | Experimental GPT-5.6 prompting guidance for delegation from Claude Code | claude |
+| [`herdr-agent-panes`](docs/herdr-agent-panes.md) | Delegates work to a Claude Code agent in a split `herdr` pane, hosted or local model | claude codex agents |
 | [`obsidian-personal`](docs/obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude codex agents |
 | [`plan-mode-tdd`](docs/plan-mode-tdd.md) | Structures plan-mode output as a TDD sequence | none |
 | [`pytest-profiling`](docs/pytest-profiling.md) | Diagnoses and fixes slow Python test suites | claude codex agents |

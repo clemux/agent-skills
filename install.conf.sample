@@ -21,6 +21,7 @@ gh-issues               claude
 gh-pr-review-comments   none
 git-gtr-worktrees       claude codex agents
 gpt-5.6-prompting       claude
+herdr-agent-panes       claude codex agents
 obsidian-personal       claude codex agents
 plan-mode-tdd           none
 pytest-profiling        claude codex agents
