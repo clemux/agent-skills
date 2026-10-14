@@ -48,3 +48,7 @@ The original native parser remains in `scripts/session_inspect.py` as dormant
 historical source and is not called by the active runtime. Read
 [formats.md](references/formats.md) only when investigating that historical
 parser.
+
+## Checking subagent routing
+
+Verify routing after an upgrade, a configuration change or an anomaly, from the child's own provenance; a verifier or rollout-schema mismatch is inconclusive, not proof that a spawn failed or changed route.
