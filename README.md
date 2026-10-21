@@ -24,6 +24,7 @@ documentation page under [`docs/`](docs/skills.md) — the skill names below lin
 | [`gh-pr-review-comments`](docs/gh-pr-review-comments.md) | Historical helpers for inline pull-request review comments | none |
 | [`git-gtr-worktrees`](docs/git-gtr-worktrees.md) | Worktree creation, inspection, tool launching, and cleanup via `git gtr` | claude codex agents |
 | [`gpt-5.6-prompting`](docs/gpt-5.6-prompting.md) | Experimental GPT-5.6 prompting guidance for delegation from Claude Code | claude |
+| [`haiku`](docs/haiku.md) | Runs the prompt in a Haiku subagent (`/haiku`) | claude |
 | [`herdr-agent-panes`](docs/herdr-agent-panes.md) | Delegates work to a Claude Code agent in a split `herdr` pane, hosted or local model | claude codex agents |
 | [`obsidian-personal`](docs/obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude codex agents |
 | [`plan-mode-tdd`](docs/plan-mode-tdd.md) | Structures plan-mode output as a TDD sequence | none |
@@ -33,7 +34,9 @@ documentation page under [`docs/`](docs/skills.md) — the skill names below lin
 | [`s3-troubleshooting`](docs/s3-troubleshooting.md) | S3 troubleshooting notes the author no longer uses | none |
 | [`session-inspect`](docs/session-inspect.md) | Inspects and compares exact Claude, Codex, and OMP sessions through AgentsView | claude codex agents |
 | [`skill-evaluator`](docs/skill-evaluator.md) | Work-in-progress extraction of skill evaluation tooling for Codex | codex |
+| [`sonnet`](docs/sonnet.md) | Runs the prompt in a Sonnet subagent (`/sonnet`) | claude |
 | [`workflow-fanout-checklist`](docs/workflow-fanout-checklist.md) | Reviews Claude Workflow fan-out scripts before they run | claude |
+| [`worktree-compat`](docs/worktree-compat.md) | Fixes tooling that breaks in Claude Code worktrees | claude |
 
 **Default roots** is the portable default harness mapping from
 [`install.conf.sample`](install.conf.sample) (`none` = tracked but installed nowhere); each machine

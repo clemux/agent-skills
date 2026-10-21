@@ -21,6 +21,7 @@ gh-issues               claude
 gh-pr-review-comments   none
 git-gtr-worktrees       claude codex agents
 gpt-5.6-prompting       claude
+haiku                   claude
 herdr-agent-panes       claude codex agents
 obsidian-personal       claude codex agents
 plan-mode-tdd           none
@@ -30,4 +31,6 @@ retro                   claude codex agents
 s3-troubleshooting      none
 session-inspect         claude codex agents
 skill-evaluator         codex
+sonnet                  claude
 workflow-fanout-checklist claude
+worktree-compat         claude

@@ -11,6 +11,7 @@ Default roots come from [`install.conf.sample`](../install.conf.sample). A machi
 | [gh-pr-review-comments](gh-pr-review-comments.md) | Historical helpers for inline pull-request review comments | none |
 | [git-gtr-worktrees](git-gtr-worktrees.md) | Creates, inspects, and cleans up worktrees with `git gtr` | claude, codex, agents |
 | [gpt-5.6-prompting](gpt-5.6-prompting.md) | Experimental GPT-5.6 prompting guidance for delegation from Claude Code | claude |
+| [haiku](haiku.md) | Runs the prompt in a Haiku subagent (`/haiku`) | claude |
 | [herdr-agent-panes](herdr-agent-panes.md) | Delegates work to a Claude Code agent in a split `herdr` pane, hosted or local model | claude, codex, agents |
 | [obsidian-personal](obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude, codex, agents |
 | [plan-mode-tdd](plan-mode-tdd.md) | Structures plan-mode output as a TDD sequence | none |
@@ -20,4 +21,6 @@ Default roots come from [`install.conf.sample`](../install.conf.sample). A machi
 | [s3-troubleshooting](s3-troubleshooting.md) | S3 troubleshooting notes the author no longer uses | none |
 | [session-inspect](session-inspect.md) | Inspects and compares exact Claude, Codex, and OMP sessions through AgentsView | claude, codex, agents |
 | [skill-evaluator](skill-evaluator.md) | Work-in-progress extraction of skill evaluation tooling for Codex | codex |
+| [sonnet](sonnet.md) | Runs the prompt in a Sonnet subagent (`/sonnet`) | claude |
 | [workflow-fanout-checklist](workflow-fanout-checklist.md) | Reviews Claude Workflow fan-out scripts before they run | claude |
+| [worktree-compat](worktree-compat.md) | Fixes tooling that breaks in Claude Code worktrees | claude |
