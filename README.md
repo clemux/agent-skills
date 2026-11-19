@@ -20,6 +20,9 @@ documentation page under [`docs/`](docs/skills.md) — the skill names below lin
 | --- | --- | --- |
 | [`accessibility-testing`](docs/accessibility-testing.md) | Historical accessibility checks for a Quasar project | none |
 | [`braindump-intake`](docs/braindump-intake.md) | Turns multi-item braindumps into reviewed atomic outcomes | claude codex agents |
+| [`debug-inference`](docs/debug-inference.md) | Vendored from NVIDIA OpenShell: debugs inference through attached providers and native endpoints | claude codex agents |
+| [`debug-openshell-cluster`](docs/debug-openshell-cluster.md) | Vendored from NVIDIA OpenShell: debugs unhealthy or unreachable OpenShell gateways | claude codex agents |
+| [`generate-sandbox-policy`](docs/generate-sandbox-policy.md) | Vendored from NVIDIA OpenShell: writes OpenShell sandbox network policies | claude codex agents |
 | [`gh-issues`](docs/gh-issues.md) | Helps agents retrieve GitHub issues with `gh` | claude |
 | [`gh-pr-review-comments`](docs/gh-pr-review-comments.md) | Historical helpers for inline pull-request review comments | none |
 | [`git-gtr-worktrees`](docs/git-gtr-worktrees.md) | Worktree creation, inspection, tool launching, and cleanup via `git gtr` | claude codex agents |
@@ -27,6 +30,7 @@ documentation page under [`docs/`](docs/skills.md) — the skill names below lin
 | [`haiku`](docs/haiku.md) | Runs the prompt in a Haiku subagent (`/haiku`) | claude |
 | [`herdr-agent-panes`](docs/herdr-agent-panes.md) | Delegates work to a Claude Code agent in a split `herdr` pane, hosted or local model | claude codex agents |
 | [`obsidian-personal`](docs/obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude codex agents |
+| [`openshell-cli`](docs/openshell-cli.md) | Vendored from NVIDIA OpenShell: guides use of the `openshell` CLI | claude codex agents |
 | [`plan-mode-tdd`](docs/plan-mode-tdd.md) | Structures plan-mode output as a TDD sequence | none |
 | [`pytest-profiling`](docs/pytest-profiling.md) | Diagnoses and fixes slow Python test suites | claude codex agents |
 | [`review-test-value`](docs/review-test-value.md) | Reviews tests for behavioral value, redundancy, and brittleness | claude codex agents |
@@ -37,6 +41,10 @@ documentation page under [`docs/`](docs/skills.md) — the skill names below lin
 | [`sonnet`](docs/sonnet.md) | Runs the prompt in a Sonnet subagent (`/sonnet`) | claude |
 | [`workflow-fanout-checklist`](docs/workflow-fanout-checklist.md) | Reviews Claude Workflow fan-out scripts before they run | claude |
 | [`worktree-compat`](docs/worktree-compat.md) | Fixes tooling that breaks in Claude Code worktrees | claude |
+
+Four skills (`debug-inference`, `debug-openshell-cluster`, `generate-sandbox-policy`,
+`openshell-cli`) are vendored unmodified from NVIDIA OpenShell under the Apache License 2.0; see
+[`third_party/openshell/`](third_party/openshell/README.md).
 
 **Default roots** is the portable default harness mapping from
 [`install.conf.sample`](install.conf.sample) (`none` = tracked but installed nowhere); each machine

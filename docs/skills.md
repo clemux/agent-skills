@@ -7,6 +7,9 @@ Default roots come from [`install.conf.sample`](../install.conf.sample). A machi
 | --- | --- | --- |
 | [accessibility-testing](accessibility-testing.md) | Historical accessibility checks for a Quasar project | none |
 | [braindump-intake](braindump-intake.md) | Turns multi-item braindumps into reviewed atomic outcomes | claude, codex, agents |
+| [debug-inference](debug-inference.md) | Vendored from NVIDIA OpenShell: debugs inference through attached providers and native endpoints | claude, codex, agents |
+| [debug-openshell-cluster](debug-openshell-cluster.md) | Vendored from NVIDIA OpenShell: debugs unhealthy or unreachable OpenShell gateways | claude, codex, agents |
+| [generate-sandbox-policy](generate-sandbox-policy.md) | Vendored from NVIDIA OpenShell: writes OpenShell sandbox network policies | claude, codex, agents |
 | [gh-issues](gh-issues.md) | Helps agents retrieve GitHub issues with `gh` | claude |
 | [gh-pr-review-comments](gh-pr-review-comments.md) | Historical helpers for inline pull-request review comments | none |
 | [git-gtr-worktrees](git-gtr-worktrees.md) | Creates, inspects, and cleans up worktrees with `git gtr` | claude, codex, agents |
@@ -14,6 +17,7 @@ Default roots come from [`install.conf.sample`](../install.conf.sample). A machi
 | [haiku](haiku.md) | Runs the prompt in a Haiku subagent (`/haiku`) | claude |
 | [herdr-agent-panes](herdr-agent-panes.md) | Delegates work to a Claude Code agent in a split `herdr` pane, hosted or local model | claude, codex, agents |
 | [obsidian-personal](obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude, codex, agents |
+| [openshell-cli](openshell-cli.md) | Vendored from NVIDIA OpenShell: guides use of the `openshell` CLI | claude, codex, agents |
 | [plan-mode-tdd](plan-mode-tdd.md) | Structures plan-mode output as a TDD sequence | none |
 | [pytest-profiling](pytest-profiling.md) | Diagnoses and fixes slow pytest suites | claude, codex, agents |
 | [review-test-value](review-test-value.md) | Reviews tests for behavioral value, redundancy, and brittleness | claude, codex, agents |
