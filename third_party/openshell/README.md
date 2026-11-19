@@ -1,26 +1,42 @@
 # NVIDIA OpenShell skills (vendored)
 
 The skill directories `debug-inference`, `debug-openshell-cluster`, `generate-sandbox-policy`, and
-`openshell-cli` at the repository root are unmodified copies of the `skills/` directory of
-[NVIDIA/OpenShell](https://github.com/NVIDIA/OpenShell).
+`openshell-cli` at the repository root are copies of the `skills/` directory of
+[NVIDIA/OpenShell](https://github.com/NVIDIA/OpenShell), plus the local patches listed below.
 
 - Upstream tag: `v0.1.9`
 - Upstream commit: `ce58cf8e9b953281352d98a637e41616295b1318`
 - License: Apache License 2.0, copied in [`LICENSE`](LICENSE). Copyright NVIDIA Corporation &
-  affiliates.
+  affiliates. The patched files are modified from the upstream originals.
 
-The copies are pinned to the OpenShell release whose CLI they describe. Edit them only by
-re-vendoring from upstream, so local changes cannot drift from the source.
+The copies are pinned to the OpenShell release whose CLI they describe.
+
+## Local patches
+
+Every local change lives in [`patches/`](patches/) as a numbered diff against the upstream copy.
+Do not edit the vendored files without updating the matching patch: the next update overwrites them
+and reapplies only what is in `patches/`.
+
+| Patch | Files | Why |
+| --- | --- | --- |
+| `0001-debug-openshell-cluster-packaged-user-gateway.patch` | `debug-openshell-cluster/SKILL.md`, `debug-openshell-cluster/references/supervisor-middleware.md` | Upstream's host commands assume a system `openshell-gateway` unit and `/etc/openshell/gateway.toml`, but the Debian/Ubuntu package ships only a systemd user unit configured from `${XDG_CONFIG_HOME:-$HOME/.config}/openshell/gateway.toml`. Adds a Prerequisites item explaining both layouts and switches the gateway commands to `<gateway.toml>` and `journalctl --user`. |
 
 ## Updating to a new release
 
-From an upstream checkout, export the release tag over the vendored copies, then review the diff:
-
 ```bash
-git -C <openshell-checkout> archive <tag> skills LICENSE | tar -x -C <scratch-dir>
-cp -r <scratch-dir>/skills/{debug-inference,debug-openshell-cluster,generate-sandbox-policy,openshell-cli} <this-repo>/
-cp <scratch-dir>/LICENSE <this-repo>/third_party/openshell/LICENSE
+third_party/openshell/update.sh <openshell-checkout> <tag>
 ```
 
-Upstream may add, rename, or remove skills; reconcile the manifests, README, and docs when it
-does. Update the tag and commit above.
+The script exports the tag's skills and `LICENSE` over the vendored copies, stages them, and applies
+each patch with `git apply --3way`. Then:
+
+1. Review `git diff --cached` (upstream changes) and `git diff` (patches) before committing.
+2. If a patch conflicts, resolve the conflict markers in the working tree, then regenerate that
+   patch from the resolved files against the fresh upstream copies in the index:
+   `git diff -- <files> > third_party/openshell/patches/<patch>`.
+3. Drop a patch upstream has made unnecessary, and remove its row above.
+4. Update the tag and commit at the top of this file. If upstream added, renamed, or removed a
+   skill, reconcile the script's list, the manifests, the README, and the docs.
+
+To add a local change: edit the vendored files, then save `git diff -- <files>` as the next
+numbered patch and add a row to the table.

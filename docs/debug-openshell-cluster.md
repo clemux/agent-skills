@@ -1,6 +1,6 @@
 # debug-openshell-cluster
 
-Vendored unmodified from [NVIDIA/OpenShell](https://github.com/NVIDIA/OpenShell) `v0.1.9` under the Apache License 2.0; provenance and update steps are in [`third_party/openshell/`](../third_party/openshell/README.md). Edit it only by re-vendoring from upstream.
+Vendored from [NVIDIA/OpenShell](https://github.com/NVIDIA/OpenShell) `v0.1.9` under the Apache License 2.0, with one local patch; provenance, patches, and update steps are in [`third_party/openshell/`](../third_party/openshell/README.md). Change it only through a patch there.
 
 Diagnoses an OpenShell gateway that is unhealthy, unreachable, or cannot create sandboxes, despite
 its name not only on Kubernetes: it covers CLI reachability, gateway startup dependencies and
@@ -8,5 +8,6 @@ configuration preflight, and Docker, Podman, Kubernetes/Helm, and VM compute dri
 common failures. Supervisor middleware troubleshooting is in
 `debug-openshell-cluster/references/supervisor-middleware.md`.
 
-Several of its commands use a system `openshell-gateway` unit and `/etc/openshell/gateway.toml`; a
-gateway run as a user service keeps its unit and configuration elsewhere.
+The local patch adapts its host commands to the packaged gateway, a systemd user unit configured
+from `${XDG_CONFIG_HOME:-$HOME/.config}/openshell/gateway.toml`, while keeping the system-unit
+layout as an alternative.

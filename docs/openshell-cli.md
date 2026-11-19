@@ -1,6 +1,6 @@
 # openshell-cli
 
-Vendored unmodified from [NVIDIA/OpenShell](https://github.com/NVIDIA/OpenShell) `v0.1.9` under the Apache License 2.0; provenance and update steps are in [`third_party/openshell/`](../third_party/openshell/README.md). Edit it only by re-vendoring from upstream.
+Vendored unmodified from [NVIDIA/OpenShell](https://github.com/NVIDIA/OpenShell) `v0.1.9` under the Apache License 2.0; provenance, update steps, and the procedure for local patches are in [`third_party/openshell/`](../third_party/openshell/README.md).
 
 Guides an agent through the `openshell` CLI: registering and selecting gateways, creating,
 connecting to, and deleting sandboxes, provider and profile management including credential

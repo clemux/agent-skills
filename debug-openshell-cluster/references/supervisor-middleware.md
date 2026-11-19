@@ -9,12 +9,12 @@ for registration settings.
 
 ## Collect diagnostics
 
-For operator-run supervisor middleware, inspect `[[openshell.supervisor.middleware]]`, service reachability, and both gateway and supervisor logs:
+For operator-run supervisor middleware, inspect `[[openshell.supervisor.middleware]]`, service reachability, and both gateway and supervisor logs. `<gateway.toml>` and `--user` follow the main skill's Prerequisites: the packaged gateway is a systemd user unit configured from `${XDG_CONFIG_HOME:-$HOME/.config}/openshell/gateway.toml`.
 
 ```shell
-rg -n 'supervisor|middleware|grpc_endpoint|tls_ca_cert_path|audience|allow_insecure_transport|binding_policy|bindings|max_payload_bytes|timeout|gateway_jwt' /etc/openshell/gateway.toml
+rg -n 'supervisor|middleware|grpc_endpoint|tls_ca_cert_path|audience|allow_insecure_transport|binding_policy|bindings|max_payload_bytes|timeout|gateway_jwt' <gateway.toml>
 journalctl -u <middleware-service> --no-pager --lines=200
-journalctl -u openshell-gateway --no-pager --lines=200
+journalctl --user -u openshell-gateway --no-pager --lines=200
 openshell logs <sandbox-name> --tail --source sandbox
 ```
 

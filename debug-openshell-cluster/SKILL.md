@@ -46,6 +46,13 @@ For local evaluation only, TLS may be disabled and the gateway can be reached th
 - Know the compute platform: Docker, Podman, Kubernetes, VM, or an out-of-tree driver.
 - For Kubernetes: `kubectl` must target the cluster that hosts OpenShell and Helm version 3 or later must be available.
 - For Docker or Podman: the runtime socket must be reachable from the gateway host.
+- Know how a local gateway is managed before running host commands. The Debian/Ubuntu package
+  ships only a systemd **user** unit: check it with `systemctl --user status openshell-gateway.service`,
+  read its logs with `journalctl --user -u openshell-gateway.service`, and find its configuration
+  at `${XDG_CONFIG_HOME:-$HOME/.config}/openshell/gateway.toml` (or the path in
+  `OPENSHELL_GATEWAY_CONFIG`). A system-managed gateway uses `journalctl -u openshell-gateway`
+  and typically `/etc/openshell/gateway.toml`. Commands below write the configuration file as
+  `<gateway.toml>`; substitute the real path, and drop `--user` only for a system unit.
 
 Use `openshell --help` and nested `--help` output as the authority for the installed CLI version. Use the published [installation guide](https://docs.nvidia.com/openshell/latest/about/installation.md), [compute-driver reference](https://docs.nvidia.com/openshell/latest/how-it-works/sandboxes/runtimes), [gateway configuration reference](https://docs.nvidia.com/openshell/latest/how-it-works/gateways/configuration), and [Kubernetes setup guide](https://docs.nvidia.com/openshell/latest/kubernetes/setup.md) as the authority for deployment and configuration behavior.
 
@@ -136,10 +143,10 @@ through its administrator-owned `--admission-config-json` option.
 For out-of-tree compute drivers, confirm the selected driver name and socket agree across CLI flags or `gateway.toml`, and that the operator-owned driver is running before the gateway starts:
 
 ```bash
-rg -n '^version|compute_driver|socket_path|guest_tls_' /etc/openshell/gateway.toml
+rg -n '^version|compute_driver|socket_path|guest_tls_' <gateway.toml>
 stat /run/openshell/<driver>.sock
 journalctl -u <driver-service> --no-pager --lines=200
-journalctl -u openshell-gateway --no-pager --lines=200
+journalctl --user -u openshell-gateway --no-pager --lines=200
 ```
 
 Gateway configuration requires `[openshell] version = 2`, a singular
@@ -200,10 +207,10 @@ verification enabled and issue a certificate for the service DNS name.
 For configured gateway interceptors, inspect `[[openshell.gateway.interceptors]]`, their Unix or network endpoints, and gateway startup logs:
 
 ```bash
-rg -n 'interceptors|provider_profile_sources|grpc_endpoint|tls_ca_cert_path|audience|allow_insecure_transport|binding_policy|failure_policy|gateway_jwt' /etc/openshell/gateway.toml
+rg -n 'interceptors|provider_profile_sources|grpc_endpoint|tls_ca_cert_path|audience|allow_insecure_transport|binding_policy|failure_policy|gateway_jwt' <gateway.toml>
 stat /run/openshell/interceptors/<name>.sock
 journalctl -u <interceptor-service> --no-pager --lines=200
-journalctl -u openshell-gateway --no-pager --lines=200
+journalctl --user -u openshell-gateway --no-pager --lines=200
 ```
 
 The gateway calls each interceptor's `Describe` RPC and validates its manifest at startup. Check for missing peer metadata, protocol-major mismatch, unmet required capabilities, unreachable endpoints, invalid RPC/phase bindings, strict `allowlist` or `exact` mismatches, and `post_commit` bindings that resolve to `fail_closed`. If gateway JWT signing is enabled, authenticated network interceptors require HTTPS and a valid bearer token; check the private CA path, endpoint hostname, expected audience, issuer, `kid`, and interceptor logs for token rejection. `allow_insecure_transport = true` explicitly preserves unauthenticated plaintext behavior. If `provider_profile_sources` names an interceptor, that interceptor must advertise provider-profile capability and return a valid, duplicate-free catalog. A selected interceptor-only source is authoritative; include a `user` source explicitly when composition is intended. The `builtin` source type was removed: a config that still names it is rejected at startup.

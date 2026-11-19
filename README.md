@@ -43,8 +43,8 @@ documentation page under [`docs/`](docs/skills.md) — the skill names below lin
 | [`worktree-compat`](docs/worktree-compat.md) | Fixes tooling that breaks in Claude Code worktrees | claude |
 
 Four skills (`debug-inference`, `debug-openshell-cluster`, `generate-sandbox-policy`,
-`openshell-cli`) are vendored unmodified from NVIDIA OpenShell under the Apache License 2.0; see
-[`third_party/openshell/`](third_party/openshell/README.md).
+`openshell-cli`) are vendored from NVIDIA OpenShell under the Apache License 2.0, with local changes
+kept as patches; see [`third_party/openshell/`](third_party/openshell/README.md).
 
 **Default roots** is the portable default harness mapping from
 [`install.conf.sample`](install.conf.sample) (`none` = tracked but installed nowhere); each machine
