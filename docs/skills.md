@@ -18,6 +18,7 @@ Default roots come from [`install.conf.sample`](../install.conf.sample). A machi
 | [herdr-agent-panes](herdr-agent-panes.md) | Delegates work to a Claude Code agent in a split `herdr` pane, hosted or local model | claude, codex, agents |
 | [obsidian-personal](obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude, codex, agents |
 | [openshell-cli](openshell-cli.md) | Vendored from NVIDIA OpenShell: guides use of the `openshell` CLI | claude, codex, agents |
+| [openspec-review](openspec-review.md) | Gets the user's approval of an OpenSpec change in a review window or bkpr pane before implementing it | claude, codex, agents |
 | [plan-mode-tdd](plan-mode-tdd.md) | Structures plan-mode output as a TDD sequence | none |
 | [pytest-profiling](pytest-profiling.md) | Diagnoses and fixes slow pytest suites | claude, codex, agents |
 | [review-test-value](review-test-value.md) | Reviews tests for behavioral value, redundancy, and brittleness | claude, codex, agents |

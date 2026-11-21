@@ -28,6 +28,7 @@ haiku                   claude
 herdr-agent-panes       claude codex agents
 obsidian-personal       claude codex agents
 openshell-cli           claude codex agents
+openspec-review         claude codex agents
 plan-mode-tdd           none
 pytest-profiling        claude codex agents
 review-test-value       claude codex agents

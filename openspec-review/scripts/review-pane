@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+"""Review an OpenSpec change's proposal and design in a bkpr pane beside the calling agent.
+
+usage: review-pane open [--pane] CHANGE_DIR    prints the review's ID
+       review-pane close REVIEW_ID               removes that review pane or window
+
+Run `open` from the agent's own pane: it reads BKPR_PANE_ID to place the review pane.
+The review pane runs `review-pane show`: after the viewer quits, the user approves or
+requests changes there, and the decision is typed into the agent's pane as a prompt.
+The review opens in a new kitty window (ID kitty:PID), where mdfried draws headings as
+copyable text, when kitty and a display are available; otherwise, or with --pane, it splits
+the agent's bkpr pane. Under niri, the kitty window moves to the workspace of the window
+running the bkpr client attached to the agent's session. The viewer is the first of mdfried, glow and less found; OPENSPEC_REVIEW_VIEWER overrides it.
+"""
+
+import argparse
+import signal
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+REVIEWED_FILES = ("proposal.md", "design.md")
+RELAY_PREFIX = "[openspec-review]"
+
+bkpr_executable = "bkpr"
+
+
+def call(operation, arguments, scope=None, check=True):
+    command = [bkpr_executable, "api", "call", operation, "--arguments", json.dumps(arguments), "--reply", "full"]
+    if os.environ.get("BKPR_CAPTURE_LAUNCH_ID"):
+        if scope:
+            command += ["--scope", scope]
+    elif os.environ.get("BKPR_SESSION_NAME"):
+        command += ["--session", os.environ["BKPR_SESSION_NAME"]]
+    proc = subprocess.run(command, capture_output=True, text=True)
+    try:
+        result = json.loads(proc.stdout) if proc.stdout.strip() else {}
+    except json.JSONDecodeError:
+        result = {}
+    if proc.returncode != 0 or result.get("ok") is False:
+        if not check:
+            return None
+        detail = result.get("error") or proc.stderr.strip() or proc.stdout.strip()
+        raise SystemExit(f"bkpr {operation} failed: {detail}")
+    return result
+
+
+def pane_window(pane_id):
+    found = call("session.inspect", {"pane_id": pane_id}, scope="session", check=False)
+    pane = next((i for i in (found or {}).get("items", []) if i.get("id") == pane_id), None)
+    if pane is None or not pane.get("window_id"):
+        return None
+    items = call("session.inspect", {"window_id": pane["window_id"], "detail": True})["items"]
+    return next(i for i in items if i.get("kind") == "window")
+
+
+def as_spawn_layout(node):
+    if node["kind"] == "leaf":
+        return {"kind": "existing", "pane_id": node["pane_id"]}
+    if node["kind"] != "split":
+        return node
+    return {**node, "first": as_spawn_layout(node["first"]), "second": as_spawn_layout(node["second"])}
+
+
+def replace_leaf(node, pane_id, replacement):
+    if node["kind"] == "leaf":
+        return replacement if node["pane_id"] == pane_id else node
+    return {
+        **node,
+        "first": replace_leaf(node["first"], pane_id, replacement),
+        "second": replace_leaf(node["second"], pane_id, replacement),
+    }
+
+
+def without_leaf(node, pane_id):
+    if node["kind"] == "leaf":
+        return None if node["pane_id"] == pane_id else node
+    first = without_leaf(node["first"], pane_id)
+    second = without_leaf(node["second"], pane_id)
+    if first is None or second is None:
+        return first or second
+    return {**node, "first": first, "second": second}
+
+
+def contains_leaf(node, pane_id):
+    if node is None:
+        return False
+    if node["kind"] == "leaf":
+        return node["pane_id"] == pane_id
+    return contains_leaf(node["first"], pane_id) or contains_leaf(node["second"], pane_id)
+
+
+def remove_from_layout(pane_id):
+    window = pane_window(pane_id)
+    if window and contains_leaf(window["layout"], pane_id):
+        call(
+            "layout.set",
+            {
+                "workspace_id": window["workspace_id"],
+                "window_id": window["window_id"],
+                "expected_revision": window["window_revision"],
+                "layout": without_leaf(window["layout"], pane_id),
+            },
+        )
+
+
+def show_argv(change, agent_pane):
+    preferred = os.environ.get("OPENSPEC_REVIEW_VIEWER")
+    candidates = [preferred] if preferred else ["mdfried", "glow", "less"]
+    viewer = next(filter(None, map(shutil.which, candidates)), "less")
+    return [
+        sys.executable,
+        str(Path(__file__).resolve()),
+        "show",
+        str(change),
+        "--agent-pane",
+        agent_pane,
+        "--viewer",
+        viewer,
+        "--bkpr",
+        shutil.which(bkpr_executable) or bkpr_executable,
+    ]
+
+
+def niri(*args):
+    proc = subprocess.run(["niri", "msg", *args], capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr.strip() or proc.stdout.strip())
+    return proc.stdout
+
+
+def niri_json(what):
+    return json.loads(niri("--json", what))
+
+
+def socket_inodes(pid):
+    inodes = set()
+    try:
+        for fd in Path(f"/proc/{pid}/fd").iterdir():
+            target = os.readlink(fd)
+            if target.startswith("socket:["):
+                inodes.add(target[len("socket:[") : -1])
+    except OSError:
+        pass
+    return inodes
+
+
+def bkpr_client_pids():
+    """PIDs of bkpr processes connected to this session's daemon socket (BKPR_SOCKET)."""
+    session_socket = os.environ.get("BKPR_SOCKET")
+    if not session_socket:
+        return []
+    proc = subprocess.run(["ss", "-xH"], capture_output=True, text=True)
+    peers, daemon_side = {}, set()
+    for line in proc.stdout.splitlines():
+        fields = line.split()
+        if len(fields) < 8:
+            continue
+        local_path, local_inode, peer_inode = fields[4], fields[5], fields[7]
+        peers[local_inode] = peer_inode
+        if local_path == session_socket:
+            daemon_side.add(local_inode)
+    pids = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            if (entry / "comm").read_text().strip() != "bkpr":
+                continue
+        except OSError:
+            continue
+        if any(peers.get(inode) in daemon_side for inode in socket_inodes(entry.name)):
+            pids.append(int(entry.name))
+    return pids
+
+
+def ancestors(pid):
+    while pid > 1:
+        yield pid
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_text()
+        except OSError:
+            return
+        pid = int(stat.rsplit(")", 1)[1].split()[1])
+
+
+def bkpr_niri_workspace():
+    """The niri workspace showing this session's bkpr client, or None."""
+    windows = {w["pid"]: w for w in niri_json("windows") if w.get("pid")}
+    for client in bkpr_client_pids():
+        for pid in ancestors(client):
+            if pid in windows and windows[pid].get("workspace_id") is not None:
+                workspace_id = windows[pid]["workspace_id"]
+                return next(w for w in niri_json("workspaces") if w["id"] == workspace_id)
+    return None
+
+
+def move_to_workspace(kitty_pid, workspace):
+    """Move the kitty window with this PID to the workspace, without taking focus from the user."""
+    deadline = time.monotonic() + 5
+    while True:
+        window = next((w for w in niri_json("windows") if w.get("pid") == kitty_pid), None)
+        if window or time.monotonic() > deadline:
+            break
+        time.sleep(0.1)
+    if window is None:
+        raise RuntimeError(f"no niri window for kitty PID {kitty_pid}")
+    if window.get("workspace_id") == workspace["id"]:
+        return
+    window_id = str(window["id"])
+    outputs = {w["id"]: w["output"] for w in niri_json("workspaces")}
+    if outputs.get(window.get("workspace_id")) != workspace["output"]:
+        niri("action", "move-window-to-monitor", "--id", window_id, workspace["output"])
+    # With --window-id, niri reads a numeric reference as an index on the window's monitor;
+    # read it again, as the monitor move can add or remove an empty workspace.
+    index = next(w["idx"] for w in niri_json("workspaces") if w["id"] == workspace["id"])
+    niri("action", "move-window-to-workspace", "--window-id", window_id, "--focus", "false", str(index))
+
+
+def open_kitty(change, agent_pane):
+    kitty = shutil.which("kitty")
+    if not kitty:
+        raise SystemExit("kitty not found")
+    environment = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("BKPR_CAPTURE_") and key != "BKPR_PANE_ID"
+    }
+    process = subprocess.Popen(
+        [kitty, "--title", f"Review: {change.name}", "--directory", str(change), "--", *show_argv(change, agent_pane)],
+        env=environment,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    print(f"kitty:{process.pid}", flush=True)
+    if os.environ.get("NIRI_SOCKET") and shutil.which("niri"):
+        try:
+            workspace = bkpr_niri_workspace()
+            if workspace:
+                move_to_workspace(process.pid, workspace)
+        except (RuntimeError, OSError, ValueError, StopIteration) as error:
+            print(f"could not place the review on bkpr's niri workspace: {error}", file=sys.stderr)
+
+
+def open_review(change_dir, pane=False):
+    agent_pane = os.environ.get("BKPR_PANE_ID")
+    if not agent_pane:
+        raise SystemExit("BKPR_PANE_ID is unset: not running inside a bkpr pane")
+    change = Path(change_dir).expanduser().resolve()
+    if not any((change / name).is_file() for name in REVIEWED_FILES):
+        raise SystemExit(f"no {' or '.join(REVIEWED_FILES)} in {change}")
+    if not pane and shutil.which("kitty") and (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
+        open_kitty(change, agent_pane)
+        return
+
+    size = call("pane.inspect", {"pane_id": agent_pane})["size"]
+    side_by_side = size["cols"] * size["cell_width"] >= size["rows"] * size["cell_height"]
+    new_size = {
+        **size,
+        "cols": max(size["cols"] // 2, 20) if side_by_side else size["cols"],
+        "rows": size["rows"] if side_by_side else max(size["rows"] // 2, 5),
+    }
+    argv = show_argv(change, agent_pane)
+
+    window = pane_window(agent_pane)
+    if window is None:
+        raise SystemExit(f"pane {agent_pane} has no window")
+    split = {
+        "kind": "split",
+        "axis": "horizontal" if side_by_side else "vertical",
+        "ratio": 500,
+        "first": {"kind": "leaf", "pane_id": agent_pane},
+        "second": {"kind": "new", "reference": "review"},
+    }
+    receipt = call(
+        "pane.create",
+        {
+            "workspace_id": window["workspace_id"],
+            "window_id": window["window_id"],
+            "expected_revision": window["window_revision"],
+            "layout": as_spawn_layout(replace_leaf(window["layout"], agent_pane, split)),
+            "panes": [
+                {
+                    "reference": "review",
+                    "spec": {
+                        "argv": argv,
+                        "cwd": str(change),
+                        "home": os.environ.get("HOME", str(change)),
+                        "size": new_size,
+                        "title": f"Review: {change.name}",
+                    },
+                }
+            ],
+        },
+    )
+    print(receipt["created_panes"]["review"])
+
+
+def close_kitty(pid):
+    try:
+        command = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+    except OSError:
+        return
+    if command and Path(command[0].decode()).name == "kitty" and b"show" in command:
+        os.kill(pid, signal.SIGTERM)
+
+
+def close_review(pane_id):
+    if pane_id.startswith("kitty:"):
+        close_kitty(int(pane_id.removeprefix("kitty:")))
+        return
+    remove_from_layout(pane_id)
+    call("pane.close", {"pane_id": pane_id}, check=False)
+    call("pane.forget", {"pane_id": pane_id}, scope="session", check=False)
+
+
+def render(change, viewer):
+    files = [change / name for name in REVIEWED_FILES if (change / name).is_file()]
+    document = "\n\n---\n\n".join(path.read_text() for path in files)
+    if Path(viewer).name == "mdfried":
+        with tempfile.TemporaryDirectory(prefix="openspec-review-") as scratch:
+            combined = Path(scratch) / f"{change.name}.md"
+            combined.write_text(document)
+            subprocess.run([viewer, str(combined)])
+        return
+    if Path(viewer).name == "glow":
+        width = min(shutil.get_terminal_size().columns - 2, 100)
+        command = [viewer, "-p", "-w", str(width), "-"]
+    else:
+        command = [viewer, "-R"]
+    subprocess.run(command, input=document, text=True)
+
+
+def relay(agent_pane, text):
+    call("input.paste", {"pane_id": agent_pane, "text": text})
+    call("input.key", {"pane_id": agent_pane, "event": {"key": "Enter"}})
+
+
+def show_review(change_dir, agent_pane, viewer):
+    change = Path(change_dir)
+    own_pane = os.environ.get("BKPR_PANE_ID")
+    review_id = own_pane or f"kitty:{os.getppid()}"
+    while True:
+        render(change, viewer)
+        print(f"\n{change.name}: [a]pprove  [c]hange request  [r]eread  [x] close without deciding")
+        try:
+            choice = input("> ").strip().lower()
+        except EOFError:
+            return
+        if choice == "r":
+            continue
+        if choice == "a":
+            decision = f"{RELAY_PREFIX} Approved: {change.name} (review {review_id})"
+        elif choice == "c":
+            try:
+                feedback = input("What should change? (empty cancels)\n> ").strip()
+            except EOFError:
+                return
+            if not feedback:
+                continue
+            decision = f"{RELAY_PREFIX} Changes requested for {change.name} (review {review_id}): {feedback}"
+        elif choice == "x":
+            decision = None
+        else:
+            continue
+        if decision:
+            relay(agent_pane, decision)
+        if own_pane:
+            remove_from_layout(own_pane)
+        return
+
+
+def main():
+    global bkpr_executable
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    opener = commands.add_parser("open")
+    opener.add_argument("change_dir")
+    opener.add_argument("--pane", action="store_true")
+    commands.add_parser("close").add_argument("pane_id")
+    show = commands.add_parser("show")
+    show.add_argument("change_dir")
+    show.add_argument("--agent-pane", required=True)
+    show.add_argument("--viewer", required=True)
+    show.add_argument("--bkpr", required=True)
+    args = parser.parse_args()
+    if args.command == "open":
+        open_review(args.change_dir, args.pane)
+    elif args.command == "close":
+        close_review(args.pane_id)
+    else:
+        bkpr_executable = args.bkpr
+        show_review(args.change_dir, args.agent_pane, args.viewer)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
