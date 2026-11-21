@@ -22,7 +22,6 @@ and `BKPR_SOCKET` set.
 
 ```bash
 ~/.agents/skills/openspec-review/scripts/review-pane open <change-dir>   # prints the review ID
-~/.agents/skills/openspec-review/scripts/review-pane close <review-id>
 ```
 
 `open` shows the change in the first viewer found among `mdfried`, `glow` and `less`
@@ -37,9 +36,17 @@ and `BKPR_SOCKET` set.
 
 After the viewer quits, the review offers approve, request changes, reread, or close without
 deciding. The helper checks the originating pane and its current managed conversation
-before queuing the decision and Enter. If delivery fails or is uncertain, the review
-displays the decision so the user can check the originating chat and send it there if
-needed. A delivered prompt starts with `[openspec-review]` and counts as the user's answer.
+before queuing the decision and Enter. The helper dismisses the review after bkpr
+accepts both inputs. If delivery fails or is uncertain, the review displays the
+decision so the user can check the originating chat and send it there if needed.
+A delivered prompt starts with `[openspec-review]` and counts as the user's answer.
+
+If the user answers in chat, they can dismiss the open review by quitting the viewer
+and choosing `x`. Use the close command only when the user asks the agent to dismiss it.
+
+```bash
+~/.agents/skills/openspec-review/scripts/review-pane close <review-id>
+```
 
 ## Sandboxing
 
