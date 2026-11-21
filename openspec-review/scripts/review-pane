@@ -14,10 +14,10 @@ running the bkpr client attached to the agent's session. The viewer is the first
 """
 
 import argparse
-import signal
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -30,24 +30,61 @@ RELAY_PREFIX = "[openspec-review]"
 bkpr_executable = "bkpr"
 
 
-def call(operation, arguments, scope=None, check=True):
+def detached_environment():
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if key != "BKPR_PANE_ID" and not key.startswith(("BKPR_CAPTURE_", "BKPR_AGENT_RELAY_"))
+    }
+
+
+def call(operation, arguments, scope=None, check=True, *, socket=None):
     command = [bkpr_executable, "api", "call", operation, "--arguments", json.dumps(arguments), "--reply", "full"]
-    if os.environ.get("BKPR_CAPTURE_LAUNCH_ID"):
+    environment = None
+    if socket:
+        command += ["--socket", socket]
+        environment = detached_environment()
+    elif "BKPR_CAPTURE_LAUNCH_ID" in os.environ or "BKPR_AGENT_RELAY_SOCKET" in os.environ:
         if scope:
             command += ["--scope", scope]
+    elif os.environ.get("BKPR_SOCKET"):
+        command += ["--socket", os.environ["BKPR_SOCKET"]]
     elif os.environ.get("BKPR_SESSION_NAME"):
         command += ["--session", os.environ["BKPR_SESSION_NAME"]]
-    proc = subprocess.run(command, capture_output=True, text=True)
     try:
-        result = json.loads(proc.stdout) if proc.stdout.strip() else {}
+        proc = subprocess.run(command, check=False, capture_output=True, text=True, env=environment)
+    except OSError as error:
+        if check:
+            raise RuntimeError(f"bkpr {operation} failed: {error}") from error
+        return None
+    try:
+        result = json.loads(proc.stdout)
     except json.JSONDecodeError:
-        result = {}
-    if proc.returncode != 0 or result.get("ok") is False:
-        if not check:
-            return None
-        detail = result.get("error") or proc.stderr.strip() or proc.stdout.strip()
-        raise SystemExit(f"bkpr {operation} failed: {detail}")
-    return result
+        result = None
+    if proc.returncode == 0 and isinstance(result, dict) and result.get("ok") is not False:
+        return result
+    if check:
+        error = result.get("error") if isinstance(result, dict) else None
+        detail = error or proc.stderr.strip() or "invalid response"
+        raise RuntimeError(f"bkpr {operation} failed: {detail}")
+    return None
+
+
+def inspect_origin(agent_pane, socket):
+    result = call("session.inspect", {"pane_id": agent_pane, "detail": True}, socket=socket)
+    pane = next((item for item in result.get("items", []) if item.get("id") == agent_pane), None)
+    if not pane or pane.get("status") != "running" or not isinstance(pane.get("detail"), dict):
+        raise RuntimeError("The originating bkpr pane is unavailable.")
+    harness = pane["detail"].get("harness") or {}
+    managed = harness.get("managed") or {}
+    if managed and not managed.get("conversation"):
+        raise RuntimeError("The originating conversation binding is unavailable.")
+    return {
+        "pid": harness.get("pid"),
+        "birth": harness.get("birth"),
+        "launch_id": managed.get("launch_id"),
+        "conversation": managed.get("conversation"),
+    }
 
 
 def pane_window(pane_id):
@@ -109,7 +146,7 @@ def remove_from_layout(pane_id):
         )
 
 
-def show_argv(change, agent_pane):
+def show_argv(change, agent_pane, socket, origin):
     preferred = os.environ.get("OPENSPEC_REVIEW_VIEWER")
     candidates = [preferred] if preferred else ["mdfried", "glow", "less"]
     viewer = next(filter(None, map(shutil.which, candidates)), "less")
@@ -120,6 +157,10 @@ def show_argv(change, agent_pane):
         str(change),
         "--agent-pane",
         agent_pane,
+        "--socket",
+        socket,
+        "--origin",
+        json.dumps(origin),
         "--viewer",
         viewer,
         "--bkpr",
@@ -222,18 +263,13 @@ def move_to_workspace(kitty_pid, workspace):
     niri("action", "move-window-to-workspace", "--window-id", window_id, "--focus", "false", str(index))
 
 
-def open_kitty(change, agent_pane):
+def open_kitty(change, argv):
     kitty = shutil.which("kitty")
     if not kitty:
         raise SystemExit("kitty not found")
-    environment = {
-        key: value
-        for key, value in os.environ.items()
-        if not key.startswith("BKPR_CAPTURE_") and key != "BKPR_PANE_ID"
-    }
     process = subprocess.Popen(
-        [kitty, "--title", f"Review: {change.name}", "--directory", str(change), "--", *show_argv(change, agent_pane)],
-        env=environment,
+        [kitty, "--title", f"Review: {change.name}", "--directory", str(change), "--", *argv],
+        env=detached_environment(),
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -256,8 +292,13 @@ def open_review(change_dir, pane=False):
     change = Path(change_dir).expanduser().resolve()
     if not any((change / name).is_file() for name in REVIEWED_FILES):
         raise SystemExit(f"no {' or '.join(REVIEWED_FILES)} in {change}")
+    socket = os.environ.get("BKPR_SOCKET")
+    if not socket:
+        raise SystemExit("BKPR_SOCKET is unset: the originating bkpr session is unavailable")
+    origin = inspect_origin(agent_pane, socket)
+    argv = show_argv(change, agent_pane, socket, origin)
     if not pane and shutil.which("kitty") and (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
-        open_kitty(change, agent_pane)
+        open_kitty(change, argv)
         return
 
     size = call("pane.inspect", {"pane_id": agent_pane})["size"]
@@ -267,8 +308,6 @@ def open_review(change_dir, pane=False):
         "cols": max(size["cols"] // 2, 20) if side_by_side else size["cols"],
         "rows": size["rows"] if side_by_side else max(size["rows"] // 2, 5),
     }
-    argv = show_argv(change, agent_pane)
-
     window = pane_window(agent_pane)
     if window is None:
         raise SystemExit(f"pane {agent_pane} has no window")
@@ -338,12 +377,22 @@ def render(change, viewer):
     subprocess.run(command, input=document, text=True)
 
 
-def relay(agent_pane, text):
-    call("input.paste", {"pane_id": agent_pane, "text": text})
-    call("input.key", {"pane_id": agent_pane, "event": {"key": "Enter"}})
+def relay(agent_pane, socket, origin, text):
+    def queue_input(operation, arguments):
+        if inspect_origin(agent_pane, socket) != origin:
+            raise RuntimeError("The originating pane or conversation changed.")
+        receipt = call(operation, {"pane_id": agent_pane, **arguments}, socket=socket)
+        if receipt.get("accepted") is not True:
+            raise RuntimeError(f"bkpr did not confirm {operation} queue acceptance.")
+
+    queue_input("input.paste", {"text": text})
+    try:
+        queue_input("input.key", {"event": {"key": "Enter"}})
+    except RuntimeError as error:
+        raise RuntimeError(f"Bkpr queued the decision text. Enter delivery is uncertain. {error}") from error
 
 
-def show_review(change_dir, agent_pane, viewer):
+def show_review(change_dir, agent_pane, socket, origin, viewer):
     change = Path(change_dir)
     own_pane = os.environ.get("BKPR_PANE_ID")
     review_id = own_pane or f"kitty:{os.getppid()}"
@@ -371,7 +420,16 @@ def show_review(change_dir, agent_pane, viewer):
         else:
             continue
         if decision:
-            relay(agent_pane, decision)
+            try:
+                relay(agent_pane, socket, origin, decision)
+            except RuntimeError as error:
+                print(f"\nReview delivery could not be confirmed. {error}")
+                print("\nCheck the original chat and composer before resending the decision there.")
+                print(f"\n{decision}")
+                try:
+                    input("\nPress Enter to close this review. ")
+                except EOFError:
+                    pass
         if own_pane:
             remove_from_layout(own_pane)
         return
@@ -388,16 +446,21 @@ def main():
     show = commands.add_parser("show")
     show.add_argument("change_dir")
     show.add_argument("--agent-pane", required=True)
+    show.add_argument("--socket", required=True)
+    show.add_argument("--origin", type=json.loads, required=True)
     show.add_argument("--viewer", required=True)
     show.add_argument("--bkpr", required=True)
     args = parser.parse_args()
-    if args.command == "open":
-        open_review(args.change_dir, args.pane)
-    elif args.command == "close":
-        close_review(args.pane_id)
-    else:
-        bkpr_executable = args.bkpr
-        show_review(args.change_dir, args.agent_pane, args.viewer)
+    try:
+        if args.command == "open":
+            open_review(args.change_dir, args.pane)
+        elif args.command == "close":
+            close_review(args.pane_id)
+        else:
+            bkpr_executable = args.bkpr
+            show_review(args.change_dir, args.agent_pane, args.socket, args.origin, args.viewer)
+    except RuntimeError as error:
+        raise SystemExit(str(error)) from None
 
 
 if __name__ == "__main__":

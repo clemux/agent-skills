@@ -15,7 +15,8 @@ openspec-review         claude codex agents
 Run `./install.sh` to link the skill into its configured harness roots. `SKILL.md` calls the
 script through the neutral root, `~/.agents/skills/openspec-review/scripts/review-pane`, so the
 `agents` root is required. The script needs Python 3, the `openspec` CLI for validation, and an
-agent running in a [bkpr](https://github.com/calops/bkpr) pane (`BKPR_PANE_ID` set).
+agent running in a [bkpr](https://github.com/calops/bkpr) pane with `BKPR_PANE_ID`
+and `BKPR_SOCKET` set.
 
 ## Opening a review
 
@@ -35,8 +36,10 @@ agent running in a [bkpr](https://github.com/calops/bkpr) pane (`BKPR_PANE_ID` s
 - Otherwise, or with `--pane`, it splits the agent's bkpr pane, and the ID is the new pane's.
 
 After the viewer quits, the review offers approve, request changes, reread, or close without
-deciding. A decision is typed into the agent's pane as a prompt starting with
-`[openspec-review]`, which the skill treats as the user's answer.
+deciding. The helper checks the originating pane and its current managed conversation
+before queuing the decision and Enter. If delivery fails or is uncertain, the review
+displays the decision so the user can check the originating chat and send it there if
+needed. A delivered prompt starts with `[openspec-review]` and counts as the user's answer.
 
 ## Sandboxing
 
