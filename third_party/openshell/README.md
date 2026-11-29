@@ -2,10 +2,10 @@
 
 The skill directories `debug-inference`, `debug-openshell-cluster`, `generate-sandbox-policy`, and
 `openshell-cli` at the repository root are copies of the `skills/` directory of
-[NVIDIA/OpenShell](https://github.com/NVIDIA/OpenShell), plus the local patches listed below.
+[ai-openshell/openshell](https://github.com/ai-openshell/openshell) (formerly NVIDIA/OpenShell), plus the local patches listed below.
 
-- Upstream tag: `v0.1.9`
-- Upstream commit: `ce58cf8e9b953281352d98a637e41616295b1318`
+- Upstream tag: `v0.1.10`
+- Upstream commit: `152c59d3178039e3fbb4a5595f9fff7216a6be92`
 - License: Apache License 2.0, copied in [`LICENSE`](LICENSE). Copyright NVIDIA Corporation &
   affiliates. The patched files are modified from the upstream originals.
 
