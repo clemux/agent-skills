@@ -30,7 +30,7 @@ If the command `openspec-review` is installed (`command -v openspec-review`), it
 
 Run it in the project, or with `--store <id>`. It talks to a service on this machine: if a sandbox blocks that, run it outside the sandbox. It answers in JSON, whose `next` says what to do.
 
-1. `openspec-review open <change>` makes a revision of the step that is due, and gives the page's `url`, the `revision`, its `digest` and the three `answers` (`approve`, `changes_requested`, `reject`). Add `--no-design` for a change with no design. When you will ask in a channel, add `--channel <its exact ID>`.
+1. `openspec-review open <change>` makes a revision of the step that is due, and gives the page's `url`, the `revision`, its `digest` and the three `answers` (`approve`, `changes_requested`, `reject`). Add `--no-design` for a change with no design. Every page has a channel, so the first time add `--channel <exact ID>`, even to ask in the conversation: the channel you will ask in, otherwise `#desk`'s, which bkpr's `channel_list` tool gives.
 2. Ask the question once, where the user answers you:
    - **In a bkpr channel**, when you have its tools and the user follows it (`#desk`): a post with intent `question`, with one or two lines on what the change does, the page's `url` as it was given, and, last, the answers word for word:
 
