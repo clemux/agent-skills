@@ -1,8 +1,9 @@
 # openspec-review
 
-`openspec-review` is an approval gate for OpenSpec changes: before implementing a change, the
-agent opens its `proposal.md` and `design.md` for the user to read, and waits for the user to
-approve them or request changes.
+`openspec-review` is an approval gate for OpenSpec changes, in two steps. The agent writes a
+change's `proposal.md` and asks the user to approve it; only then does it write `design.md` and
+ask again. Nothing is implemented before both are approved, and an edit of an approved file needs a
+new approval.
 
 ## Installation
 
@@ -12,44 +13,23 @@ The portable default mapping is:
 openspec-review         claude codex agents
 ```
 
-Run `./install.sh` to link the skill into its configured harness roots. `SKILL.md` calls the
-script through the neutral root, `~/.agents/skills/openspec-review/scripts/review-pane`, so the
-`agents` root is required. The script needs Python 3, the `openspec` CLI for validation, and an
-agent running in a [bkpr](https://github.com/calops/bkpr) pane with `BKPR_PANE_ID`
-and `BKPR_SOCKET` set.
+Run `./install.sh` to link the skill into its configured harness roots. It needs the `openspec`
+CLI for validation.
 
-## Opening a review
+## Where the user answers
 
-```bash
-~/.agents/skills/openspec-review/scripts/review-pane open <change-dir>   # prints the review ID
-```
+Without anything else installed, the agent asks in its own conversation, with the paths of the
+files to read.
 
-`open` shows the change in the first viewer found among `mdfried`, `glow` and `less`
-(`OPENSPEC_REVIEW_VIEWER` overrides it):
+When a command named `openspec-review` is on the `PATH`, the agent uses it to show the change on a
+page and to keep the approvals. The skill uses these subcommands, which answer in JSON:
 
-- When `kitty` and a display are available, the review opens in a new kitty window, with the ID
-  `kitty:<pid>`. Under niri, the script finds the bkpr client attached to the agent's session
-  (the `bkpr` process connected to `$BKPR_SOCKET`), and moves the kitty window to the workspace
-  of the niri window containing that client, without taking focus. If that fails, it prints a
-  note on stderr and the window stays where it opened.
-- Otherwise, or with `--pane`, it splits the agent's bkpr pane, and the ID is the new pane's.
+| Command | What it does |
+| --- | --- |
+| `open <change>` | makes a revision of the step that is due; gives its page, digest and the answers to offer |
+| `confirm <change> …` | records that a verdict is the user's own, and how that is known |
+| `verdict <change>` | reads the verdict, with the reason the user wrote on the page |
+| `check <change> [--step proposal]` | fails unless the user approved the files as they are now |
 
-After the viewer quits, the review offers approve, request changes, reread, or close without
-deciding. The helper checks the originating pane and its current managed conversation
-before queuing the decision and Enter. The helper dismisses the review after bkpr
-accepts both inputs. If delivery fails or is uncertain, the review displays the
-decision so the user can check the originating chat and send it there if needed.
-A delivered prompt starts with `[openspec-review]` and counts as the user's answer.
-
-If the user answers in chat, they can dismiss the open review by quitting the viewer
-and choosing `x`. Use the close command only when the user asks the agent to dismiss it.
-
-```bash
-~/.agents/skills/openspec-review/scripts/review-pane close <review-id>
-```
-
-## Sandboxing
-
-The script talks to the bkpr socket, and under niri to the niri socket and `ss`. A sandbox that
-blocks them makes `open` fail, or skip the workspace placement; `SKILL.md` tells the agent to
-rerun it outside the sandbox.
+An agent in a [bkpr](https://github.com/calops/bkpr) channel asks there, with the answers as
+buttons where the channel's reader shows them.
