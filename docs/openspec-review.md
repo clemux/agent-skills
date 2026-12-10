@@ -28,7 +28,10 @@ page and to keep the approvals. The skill uses these subcommands, which answer i
 | --- | --- |
 | `open <change>` | makes a revision of the step that is due; gives its page, digest and the answers to offer |
 | `confirm <change> …` | records that a verdict is the user's own, and how that is known |
-| `verdict <change>` | reads the verdict, with the reason the user wrote on the page |
+| `verdict <change>` | reads the verdict, with the reason, notes and questions the user wrote on the page |
+| `wait <change>` | returns when the user has decided or asked a question |
+| `reply <change> <comment> <text>` | answers a question on the page |
+| `resolve <change> <comment> --note <text>` | says on the page how the new revision answers a note |
 | `check <change> [--step proposal]` | fails unless the user approved the files as they are now |
 
 An agent in a [bkpr](https://github.com/calops/bkpr) channel asks there, with the answers as
