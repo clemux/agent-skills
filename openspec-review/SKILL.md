@@ -51,6 +51,8 @@ Run it in the project, or with `--store <id>`. It talks to a service on this mac
    ```
 
    `channel_reply` for a reply in the channel, `terminal` for words in the conversation. Never run it on anything else.
+
+   An approval the page alone holds (`"proof": "none"`) is not an answer yet. Ask the user to confirm it where you asked the question: in a channel, one reply to your own question, saying that the approval on the page is not counted until they send the `approve` answer under the question. Words in the conversation alone are not enough there: they may not be looking at it.
 4. `openspec-review verdict <change>` gives what the user wrote on the page: the reason (`note`), and the `comments` they do not hold settled, each with the passage it is about and its lines in the file now. With neither, use their reply; if that says nothing either, ask what to change.
    - **A note** (`kind: note`): revise for it and `open` the new revision, then `openspec-review resolve <change> <comment id> --note "<how the text answers it>"`.
    - **A question**: `openspec-review reply <change> <comment id> "<answer>"`, without waiting for the verdict. If your harness wakes you when a background command ends, leave `openspec-review wait <change> --timeout 8h` running after you ask: it ends on a question or a verdict. Otherwise look for questions whenever you are woken.
