@@ -3,8 +3,10 @@
 #
 #   refresh.sh [--directory <dir>] [--label <label>] [name ...]
 #
-# With no name: every skill of the connected Langfuse project that already has a folder in the
-# directory. A folder that is a symbolic link belongs to another source and is never replaced.
+# With names, it installs those skills and records them in <dir>/.langfuse-skills. With no name, it
+# refreshes the skills recorded there, and no other: a folder is never replaced only because a skill
+# of the Langfuse project has its name. A folder that is a symbolic link belongs to another source
+# and is never replaced.
 #
 # For each skill it runs the plain command
 #   langfuse [--env <file>] skills install <name> --label <label> --directory <dir> --force --no-lockfile
@@ -58,14 +60,16 @@ default_env=${XDG_CONFIG_HOME:-$HOME/.config}/langfuse-skills/env
 lf=(langfuse)
 [[ -z $env_file ]] || lf+=(--env "$env_file")
 
-if ((${#names[@]} == 0)); then
-  listed=$("${lf[@]}" api skills list --limit 100 2>&1) ||
-    die "Langfuse gave no list of skills: ${listed##*$'\n'}" 4
-  while IFS= read -r name; do
-    [[ -d $dir/$name && ! -L $dir/$name ]] && names+=("$name")
-  done < <(jq -r '.data[].name' <<<"$listed")
+record=$dir/.langfuse-skills
+named=${#names[@]}
+if ((named == 0)); then
+  if [[ -r $record ]]; then
+    while IFS= read -r name; do
+      [[ $name =~ ^[a-z0-9][a-z0-9._-]*$ && -d $dir/$name ]] && names+=("$name")
+    done <"$record"
+  fi
   if ((${#names[@]} == 0)); then
-    echo "No skill of the Langfuse project has a folder of its own in $dir."
+    echo "No skill in $dir is recorded as installed from Langfuse: name the skills to refresh."
     exit 0
   fi
 fi
@@ -81,6 +85,9 @@ for name in "${names[@]}"; do
   if out=$("${lf[@]}" skills install "$name" --label "$label" --directory "$dir" --force \
     --no-lockfile --json 2>&1); then
     version=$(jq -r '.version // "unknown"' <<<"$out" 2>/dev/null) || version=unknown
+    if ((named > 0)) && ! grep -qxF -- "$name" "$record" 2>/dev/null; then
+      echo "$name" >>"$record"
+    fi
     printf '%s  version %s (%s)\n' "$name" "$version" "$label"
   else
     failed=1

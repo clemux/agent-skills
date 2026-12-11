@@ -19,8 +19,8 @@ CLI and `jq`.
 ## Workflow
 
 1. The agent runs `scripts/refresh.sh` with the names the user gave. With no name, the script
-   refreshes every skill of the connected Langfuse project that already has a folder in the skills
-   directory.
+   refreshes the skills it installed before; when it has installed none, the agent asks the user
+   for the names.
 2. The script lists each skill with its version, its file and its description.
 3. The agent reads again the file of each listed skill it was given earlier in the session, and of
    no other, and follows that text from then on.
@@ -45,6 +45,10 @@ langfuse [--env <file>] skills install <name> --label latest --directory ~/.clau
 | `LANGFUSE_SKILLS_DIR`, `--directory` | the skills directory | `~/.claude/skills` |
 | `LANGFUSE_SKILLS_LABEL`, `--label` | the label to install | `latest` |
 
+A skill installed by name is recorded in `.langfuse-skills`, a list of names in the skills
+directory. With no name, only recorded skills are refreshed: publishing a skill to Langfuse under
+the name of a local folder does not replace that folder.
+
 A skill that cannot be fetched is listed with the reason and its copy on disk stays as it was; the
 script then exits with status 1.
 
@@ -52,7 +56,6 @@ script then exits with status 1.
 
 - A folder of the skills directory that is a symbolic link is never replaced, so a skill linked
   from another source cannot also be refreshed from Langfuse there.
-- With no name, the script reads the first 100 skills of the Langfuse project.
 - The script reaches the Langfuse server and writes into the skills directory: a sandboxed harness
   has to run it with host access.
 - Publishing a skill to Langfuse is not covered.

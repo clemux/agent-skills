@@ -10,8 +10,9 @@ it the text when it started. A version published since then is not in the sessio
 latest copies and has you read yours again.
 
 1. Run `scripts/refresh.sh`, the script beside this file, alone in its command. Pass the skill names
-   the user gave; with none, it refreshes every skill of the Langfuse project that already has a
-   folder in the skills directory.
+   the user gave; with none, it refreshes the skills it has installed before, which it keeps in a
+   record. If it says that none is recorded, ask the user which skills to reload and run it again
+   with their names.
 
    ```bash
    <this skill's directory>/scripts/refresh.sh [name ...]
@@ -39,4 +40,5 @@ one skill, the script runs:
 langfuse [--env <file>] skills install <name> --label latest --directory ~/.claude/skills --force --no-lockfile
 ```
 
-A folder that is a symbolic link belongs to another source, and the script never replaces it.
+The script replaces a skill's folder only when the skill is named or recorded as installed from
+Langfuse, and never a folder that is a symbolic link, which belongs to another source.
