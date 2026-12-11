@@ -29,6 +29,7 @@ documentation page under [`docs/`](docs/skills.md) — the skill names below lin
 | [`gpt-5.6-prompting`](docs/gpt-5.6-prompting.md) | Experimental GPT-5.6 prompting guidance for delegation from Claude Code | claude |
 | [`haiku`](docs/haiku.md) | Runs the prompt in a Haiku subagent (`/haiku`) | claude |
 | [`herdr-agent-panes`](docs/herdr-agent-panes.md) | Delegates work to a Claude Code agent in a split `herdr` pane, hosted or local model | claude codex agents |
+| [`langfuse-prompts`](docs/langfuse-prompts.md) | Reads a prompt kept in Langfuse and publishes a new version of it with the `production` label | claude codex agents |
 | [`langfuse-skills`](docs/langfuse-skills.md) | Reloads skills kept in Langfuse into the running session (`/langfuse-skills`) | claude codex agents |
 | [`obsidian-personal`](docs/obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude codex agents |
 | [`openshell-cli`](docs/openshell-cli.md) | Vendored from NVIDIA OpenShell: guides use of the `openshell` CLI | claude codex agents |
