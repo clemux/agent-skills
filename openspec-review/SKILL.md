@@ -30,9 +30,9 @@ If the command `openspec-review` is installed (`command -v openspec-review`), it
 
 Run it in the project, or with `--store <id>`. It talks to a service on this machine: if a sandbox blocks that, run it outside the sandbox. It answers in JSON, whose `next` says what to do.
 
-1. `openspec-review open <change>` makes a revision of the step that is due, and gives the page's `url`, the `revision`, its `digest` and the three `answers` (`approve`, `changes_requested`, `reject`). Add `--no-design` for a change with no design. Every page has a channel, so the first time add `--channel <exact ID>`, even to ask in the conversation: the channel you will ask in, otherwise `#desk`'s, which bkpr's `channel_list` tool gives.
+1. `openspec-review open <change>` makes a revision of the step that is due, and gives the page's `url`, the `revision`, its `digest` and the three `answers` (`approve`, `changes_requested`, `reject`). Add `--no-design` for a change with no design. Every page has a channel, so the first time add `--channel <exact ID>`, even to ask in the conversation. A review page asks the user something, so it gets a channel of its own: create it with bkpr's `channel_create`, as the pages service's README says ("A page that asks the user something"), and ask there. Only where you cannot create one, give `#desk`'s, which bkpr's `channel_list` tool gives.
 2. Ask the question once, where the user answers you:
-   - **In a bkpr channel**, when you have its tools and the user follows it (`#desk`): a post with intent `question`, with one or two lines on what the change does, the page's `url` as it was given, and, last, the answers word for word:
+   - **In a bkpr channel**, when you have its tools: the page's channel, which the user sees in "Needs you" and beside the page. A post with intent `question`, with one or two lines on what the change does, the page's `url` as it was given, and, last, the answers word for word:
 
      ````
      ```bkpr-options-v1
