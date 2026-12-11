@@ -16,6 +16,7 @@ Default roots come from [`install.conf.sample`](../install.conf.sample). A machi
 | [gpt-5.6-prompting](gpt-5.6-prompting.md) | Experimental GPT-5.6 prompting guidance for delegation from Claude Code | claude |
 | [haiku](haiku.md) | Runs the prompt in a Haiku subagent (`/haiku`) | claude |
 | [herdr-agent-panes](herdr-agent-panes.md) | Delegates work to a Claude Code agent in a split `herdr` pane, hosted or local model | claude, codex, agents |
+| [langfuse-skills](langfuse-skills.md) | Reloads skills kept in Langfuse into the running session (`/langfuse-skills`) | claude, codex, agents |
 | [obsidian-personal](obsidian-personal.md) | Temporary, machine-specific Obsidian adapter | claude, codex, agents |
 | [openshell-cli](openshell-cli.md) | Vendored from NVIDIA OpenShell: guides use of the `openshell` CLI | claude, codex, agents |
 | [openspec-review](openspec-review.md) | Gets the user's approval of an OpenSpec change, its proposal and then its design, before implementing it | claude, codex, agents |

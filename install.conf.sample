@@ -26,6 +26,7 @@ git-gtr-worktrees       claude codex agents
 gpt-5.6-prompting       claude
 haiku                   claude
 herdr-agent-panes       claude codex agents
+langfuse-skills         claude codex agents
 obsidian-personal       claude codex agents
 openshell-cli           claude codex agents
 openspec-review         claude codex agents
